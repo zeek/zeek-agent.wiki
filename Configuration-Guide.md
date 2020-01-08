@@ -1,9 +1,9 @@
 ## Audit configuration
 
 * The auditd daemon must be enabled and running: `systemctl enable --now auditd`
-* The `AF UNIX` audisp plugin must be set to **active** in `/etc/audisp/plugins.d/af_unix.conf`. Changing this setting requires a restart of the service: `systemctl restart auditd`
+* The `AF UNIX` audisp plugin must be set to **active** in `/etc/audisp/plugins.d/af_unix.conf`. Changing this setting requires a restart of the service: `systemctl restart auditd` (or `service auditd restart`, depending on OS).
 
-The following system call should be active in the auditd configuration: execve, execveat, fork, vfork, clone, connect, bind.
+The following system calls should be active in the auditd configuration: `execve`, `execveat`, `fork`, `vfork`, `clone`, `connect`, `bind`.
 
 This can be achieved using the command line:
 
@@ -16,7 +16,7 @@ for syscall_name in "${syscall_name_list[@]}" ; do
 done
 ```
 
-or with a `10-zeek_agent.rules` file within the `/etc/audit/rules.d` folder:
+or, to make the settings permanent, with a `10-zeek_agent.rules` file within the `/etc/audit/rules.d` folder:
 
 ```
 -a exit,always -F arch=b64 -S execve
@@ -28,9 +28,21 @@ or with a `10-zeek_agent.rules` file within the `/etc/audit/rules.d` folder:
 -a exit,always -F arch=b64 -S bind
 ```
 
+## osquery configuration
+
+If you have built the Zeek Agent with osquery support, configure & start `osqueryd` as [described in the manual](https://osquery.readthedocs.io/en/stable/installation/install-linux). (Note that you can install osquery through their standard binary packages, no need to install the version used to compile the agent).
+
+Here's an example on how to start `osqueryd`:
+
+```
+osqueryd --verbose --disable_extensions=false --extensions_socket=/var/osquery/osquery.em
+```
+
+The above settings can also be specified in the [osquery flagfile](https://osquery.readthedocs.io/en/stable/installation/cli-flags).
+
 ## Agent configuration
 
-The configuration file is located at the following location: `/etc/zeek-agent/config.json`. Comments are **NOT** supported inside this file and should be removed.
+The configuration file is expected at the following location: `/etc/zeek-agent/config.json`. Note that comments are **NOT** supported inside the actual file and should be removed; see the example config further below.
 
 ```
 {
@@ -53,12 +65,9 @@ The configuration file is located at the following location: `/etc/zeek-agent/co
   "osquery_extensions_socket": "/var/osquery/osquery.em",
 
   // List of Zeek groups that are joined on startup
-  "group_list": [
-    "group0",
-    "group1"
-  ],
+  "group_list": [],
 
-  // Authentication settings, not yet supported by the osquery framework
+  // Authentication settings for connecting to Zeek
   "authentication": {
     "certificate_authority": "/path/to/certificate_authority.crt",
     "client_certificate": "/path/to/client_certificate.crt",
@@ -77,25 +86,14 @@ The configuration file is located at the following location: `/etc/zeek-agent/co
   "log_folder": "/var/log/zeek",
   "max_queued_row_count": 5000,
   "osquery_extensions_socket": "/var/osquery/osquery.em",
-
-  "group_list": [
-    "site01"
-  ]
+  "group_list": []
 }
 ```
 
 ## Installing Zeek and the Zeek scripts
 
-Follow the install instructions found at the following repository: [osquery framework](https://github.com/zeek/osquery-framework#prerequisites)
+Follow the install instructions found at the following repository: [Zeek Agent Framework](https://github.com/zeek/zeek-agent-framework#prerequisites)
 
 ## Running Zeek Agent
 
-Both **Zeek** and **auditd** should be running. If [osquery](https://github.com/osquery/osquery) support was enabled at build time, then it should also be started. Make sure the extensions socket passed to osquery matches the path set in the Zeek Agent configuration.
-
-Here's an example on how to start osquery:
-
-```
-osqueryd --verbose --disable_extensions=false --extensions_socket=/var/osquery/osquery.em
-```
-
-The above settings can also be specified in the [osquery flagfile](https://osquery.readthedocs.io/en/stable/installation/cli-flags).
+Both **Zeek** and **auditd** should be running. If [osquery](https://github.com/osquery/osquery) support was enabled at build time, then it should also be started (see above). Make sure the extensions socket passed to osquery matches the path set in the Zeek Agent configuration. Then just execute the `zeek-agent` binary and Zeek should begin receiving endpoint data. (Note that `zeek-agent` needs to run as root.)

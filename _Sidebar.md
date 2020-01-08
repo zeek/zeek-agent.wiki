@@ -7,4 +7,4 @@
 
 ## External links
 - [Zeek installation guide](https://www.zeek.org/documentation/index.html)
-- [osquery framework](https://github.com/zeek/osquery-framework) for Zeek Agent
+- [Zeek Agent script-side framework](https://github.com/zeek/zeek-agent-framework) for Zeek Agent
