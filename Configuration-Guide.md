@@ -1,4 +1,4 @@
-## Audit configuration
+## Audit configuration (Linux only)
 
 * The auditd daemon must be enabled and running: `systemctl enable --now auditd`
 * The `AF UNIX` audisp plugin must be set to **active** in `/etc/audisp/plugins.d/af_unix.conf`. Changing this setting requires a restart of the service: `systemctl restart auditd` (or `service auditd restart`, depending on OS).
@@ -96,4 +96,12 @@ Follow the install instructions found at the following repository: [Zeek Agent F
 
 ## Running Zeek Agent
 
-Both **Zeek** and **auditd** should be running. If [osquery](https://github.com/osquery/osquery) support was enabled at build time, then it should also be started (see above). Make sure the extensions socket passed to osquery matches the path set in the Zeek Agent configuration. Then just execute the `zeek-agent` binary and Zeek should begin receiving endpoint data. (Note that `zeek-agent` needs to run as root.)
+If [osquery](https://github.com/osquery/osquery) support was enabled at build time, then it should also be started (see above). Make sure the extensions socket passed to osquery matches the path set in the Zeek Agent configuration. Then just execute the `zeek-agent` binary and Zeek should begin receiving endpoint data. (Note that `zeek-agent` needs to run as root).
+
+### Linux
+
+When running on Linux, the **auditd** daemon should be running for the Zeek Agent to capture process and socket events. If osquery is also being used, keep Audit events disabled.
+
+### macOS
+
+No special instructions are needed, but when running on macOS then the application must be signed to run properly. If you plan on building the agent yourself, check out the build guide for more information.
