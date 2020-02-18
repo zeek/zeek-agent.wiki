@@ -4,7 +4,7 @@ For users that are already familiar with CMake, the project should be easy to bu
 
 Project options have been grouped under the `ZEEK_AGENT` prefix and will show up in configuration tools such as `ccmake` and `cmake-gui`. You can open the graphical configuration rompt automatically by running `cmake --build . --target edit_cache` from the build folder.
 
-It is also possible to run the following script to configure, build, test and generate the binary packages directly: `scripts/build_release.sh`. (Note that this will install package dependencies automatically, and hence requires root permissions).
+It is also possible to run the following scripts to configure, build, test and generate the binary packages directly: `scripts/build_linux_release.sh`, `scripts/build_macos_release.sh`. (Note that this will install package dependencies automatically, and hence requires root permissions).
 
 Only the following following build types are supported:
 
@@ -17,6 +17,12 @@ Only the following following build types are supported:
 | macOS    | osquery    | System            |
 
 When building on Linux, the preferred method is with the osquery-toolchain.
+
+## Code-signing on macOS
+
+The Zeek Agent makes use of the EndpointSecurity API to capture system events such as process execution. In order to access this information the program needs to be codesigned and contain the necessary entitlements.
+
+When building on macOS, the `-DZEEK_AGENT_CODESIGN_IDENTITY:STRING=<IDENTITY>` should always be added to the CMake parameters. If you are not familiar with how code signing works on macOS, refer to the [Signing macOS builds](Signing-macOS-builds) page.
 
 ## Obtaining the source code
 
@@ -46,7 +52,7 @@ No additional steps required.
 
 **osquery-enabled**
 
-1. Clone the osquery repository: `git clone https://github.com/osquery/osquery
+1. Clone the osquery repository: `git clone https://github.com/osquery/osquery`
 2. Link the Zeek Agent folder inside the osquery source tree:`ln -s /path/to/zeek-agent/source/folder /path/to/osquery/source/folder/external/extension_zeek-agent`
 
 These two steps are also explained in the [official osquery build guide](https://osquery.readthedocs.io/en/latest/development/building)
@@ -89,8 +95,8 @@ cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=
 
 **Build the project**
 
-macOS: `cmake --build . -j $(($(sysctl -n hw.physicalcpu)+1))`
-Linux: `cmake --build . -j $(($(nproc)+1))`
+* macOS: `cmake --build . -j $(($(sysctl -n hw.physicalcpu)+1))`
+* Linux: `cmake --build . -j $(($(nproc)+1))`
 
 Output binaries are stored here:
  * osquery-enabled build: `build/external/extension_zeek-agent/zeek-agent`. 
