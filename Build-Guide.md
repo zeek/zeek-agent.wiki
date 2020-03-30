@@ -55,7 +55,7 @@ No additional steps required.
 1. Clone the osquery repository: `git clone https://github.com/osquery/osquery`
 2. Link the Zeek Agent folder inside the osquery source tree:`ln -s /path/to/zeek-agent/source/folder /path/to/osquery/source/folder/external/extension_zeek-agent`
 
-These two steps are also explained in the [official osquery build guide](https://osquery.readthedocs.io/en/latest/development/building)
+Make sure to reference the [official osquery build guide](https://osquery.readthedocs.io/en/latest/development/building), as it contains the steps required to install additional dependencies and enable symbolic links on Windows.
 
 ## Configuring the project
 
