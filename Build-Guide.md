@@ -24,6 +24,8 @@ The Zeek Agent makes use of the EndpointSecurity API to capture system events su
 
 When building on macOS, the `-DZEEK_AGENT_CODESIGN_IDENTITY:STRING=<IDENTITY>` should always be added to the CMake parameters. If you are not familiar with how code signing works on macOS, refer to the [Signing macOS builds](Signing-macOS-builds) page.
 
+In case code signing can't be performed, Zeek Agent will work without the EndpointSecurity API.
+
 ## Obtaining the source code
 
 Clone the repository along with all the necessary submodules: `git clone https://github.com/zeek/zeek-agent --recursive`
@@ -57,6 +59,14 @@ No additional steps required.
 
 Make sure to reference the [official osquery build guide](https://osquery.readthedocs.io/en/latest/development/building), as it contains the steps required to install additional dependencies and enable symbolic links on Windows.
 
+## Selecting the Zeek version compatibility
+
+The version compatibility setting should match the version of the Zeek instance that has been deployed.
+Add one of the following two settings to your CMake command line in the following section:
+
+* **Zeek >= 3.1**: `-DZEEK_AGENT_ZEEK_COMPATIBILITY:STRING="3.1"`
+* **Zeek <= 3.0**: `-DZEEK_AGENT_ZEEK_COMPATIBILITY:STRING="3.0"`
+
 ## Configuring the project
 
 **Create the build folder**
@@ -75,21 +85,21 @@ Option #1: Configure with the system compiler:
 As depicted in the build type matrix, this method can only build the standalone version for Linux and both the standalone and the osquery-enabled version for macOS.
 
 ```
-cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON /path/to/source
+cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON -DZEEK_AGENT_ZEEK_COMPATIBILITY:STRING="xxx" /path/to/source
 
 ```
 
 Option #2: Configure with the osquery-toolchain, standalone build:
 
 ```
-cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON -DZEEK_AGENT_TOOLCHAIN_PATH:PATH=/opt/osquery-toolchain /path/to/source
+cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON -DZEEK_AGENT_ZEEK_COMPATIBILITY:STRING="xxx" -DZEEK_AGENT_TOOLCHAIN_PATH:PATH=/opt/osquery-toolchain /path/to/source
 
 ```
 
 Option #3: Configure with the osquery-toolchain, osquery-enabled build:
 
 ```
-cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON -DOSQUERY_TOOLCHAIN_SYSROOT:PATH=/opt/osquery-toolchain /path/to/source
+cmake -DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo -DZEEK_AGENT_ENABLE_INSTALL:BOOL=ON -DZEEK_AGENT_ENABLE_TESTS:BOOL=ON -DZEEK_AGENT_ZEEK_COMPATIBILITY:STRING="xxx" -DOSQUERY_TOOLCHAIN_SYSROOT:PATH=/opt/osquery-toolchain /path/to/source
 
 ```
 
