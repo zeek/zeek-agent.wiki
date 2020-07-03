@@ -4,8 +4,8 @@
 
 Create a new codesigning certificate:
 
-1. Open the *Keychan Access* app
-2. From the menu, select **Keychan Access**, **Certificate Assistant**, **Create a Certificate**
+1. Open the *Keychain Access* app
+2. From the menu, select **Keychain Access**, **Certificate Assistant**, **Create a Certificate**
 3. Select **Code Signing** from the **Certificate Type** list.
 4. Click on **Create**, then **Done**
 
