@@ -3,12 +3,12 @@
 * The auditd daemon must be enabled and running: `systemctl enable --now auditd`
 * The `AF UNIX` audisp plugin must be set to **active** in `/etc/audisp/plugins.d/af_unix.conf`. Changing this setting requires a restart of the service: `systemctl restart auditd` (or `service auditd restart`, depending on OS).
 
-The following system calls should be active in the auditd configuration: `execve`, `execveat`, `fork`, `vfork`, `clone`, `connect`, `bind`.
+The following system calls should be active in the auditd configuration: `execve`, `execveat`, `fork`, `vfork`, `clone`, `connect`, `bind`, `open`, `openat`.
 
 This can be achieved using the command line:
 
 ```
-syscall_name_list=(execve execveat fork vfork clone connect bind)
+syscall_name_list=(execve execveat fork vfork clone connect bind open openat)
 
 for syscall_name in "${syscall_name_list[@]}" ; do
   echo "Enabling: ${syscall_name}"
@@ -26,6 +26,8 @@ or, to make the settings permanent, with a `10-zeek_agent.rules` file within the
 -a exit,always -F arch=b64 -S clone
 -a exit,always -F arch=b64 -S connect
 -a exit,always -F arch=b64 -S bind
+-a exit,always -F arch=b64 -S open
+-a exit,always -F arch=b64 -S openat
 ```
 
 ## osquery configuration
